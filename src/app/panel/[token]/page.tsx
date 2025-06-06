@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { EventsData } from '@/types';
 import { EventTimer } from '@/components/EventTimer';
 import { PlayersSection } from '@/components/PlayersTab';
+import { AdminPanelProps } from '@/types'
 
 async function getEventsData(token: string): Promise<EventsData> {
   const res = await fetch('https://funtime.weave.su/events', {
@@ -21,7 +22,9 @@ async function getEventsData(token: string): Promise<EventsData> {
   return res.json();
 }
 
-export default async function AdminPanel({ params }: { params: { token: string } }) {
+export default async function AdminPanel({ params: resolvedParams }: AdminPanelProps) {
+  const params = await resolvedParams;
+
   let eventsData: EventsData | null = null;
   let error: string | null = null;
 
@@ -30,7 +33,7 @@ export default async function AdminPanel({ params }: { params: { token: string }
   } catch (err) {
     error = err instanceof Error ? err.message : 'Неизвестная ошибка';
   }
-  
+
   let sortedEvents = eventsData
     ? Object.entries(eventsData.delays).sort((a, b) => a[1] - b[1])
     : [];

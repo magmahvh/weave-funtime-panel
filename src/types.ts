@@ -4,5 +4,5 @@ export interface EventsData {
 }
 
 export interface AdminPanelProps {
-  token?: string;
+  params: Promise<{ token: string }>;
 }

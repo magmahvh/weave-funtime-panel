@@ -30,15 +30,7 @@ export default async function AdminPanel({ params }: { params: { token: string }
   } catch (err) {
     error = err instanceof Error ? err.message : 'Неизвестная ошибка';
   }
-
-  setInterval(async () => {
-     try {
-      eventsData = await getEventsData(params.token);
-    } catch (err) {
-      error = err instanceof Error ? err.message : 'Неизвестная ошибка';
-    }
-  }, 60_000);
-
+  
   let sortedEvents = eventsData
     ? Object.entries(eventsData.delays).sort((a, b) => a[1] - b[1])
     : [];

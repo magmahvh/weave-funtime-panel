@@ -59,7 +59,7 @@ export default async function AdminPanel({ params: resolvedParams }: AdminPanelP
           </a>
           <a
             href="#players"
-            className="py-2 px-4 font-medium text-shadowText"
+            className="py-2 px-4 font-medium border-b-2 text-shadowText"
             data-tab="players"
           >
             Все игроки

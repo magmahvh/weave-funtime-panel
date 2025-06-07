@@ -1,6 +1,6 @@
 export interface EventsData {
   delays: { [key: string]: number };
-  players: { [key: string]: string[] };
+  players: { [key: string]: string[][] };
 }
 
 export interface AdminPanelProps {

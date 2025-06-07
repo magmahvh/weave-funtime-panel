@@ -4,5 +4,8 @@ export interface EventsData {
 }
 
 export interface AdminPanelProps {
-  params: Promise<{ token: string }>;
+  params: {
+    token: string;
+  };
+  searchParams?: Record<string, string | string[] | undefined>;
 }

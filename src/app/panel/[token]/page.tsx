@@ -1,14 +1,10 @@
-"use client"; // Это клиентский компонент
+"use client";
 
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
-import { EventsData } from '@/types';
+import { EventsData, AdminPanelProps } from '@/types';
 import { EventTimer } from '@/components/EventTimer';
 import { PlayersSection } from '@/components/PlayersTab';
-
-interface AdminPanelProps {
-  params: { token: string }; // Убедитесь, что это соответствует вашей структуре
-}
 
 async function getEventsData(token: string): Promise<EventsData> {
   const res = await fetch('https://funtime.weave.su/events', {
@@ -21,7 +17,7 @@ async function getEventsData(token: string): Promise<EventsData> {
   });
 
   if (!res.ok) {
-    throw new Error('Ошибка при получении данных');
+    throw new Error('Failed to fetch events data');
   }
 
   return res.json();
@@ -30,33 +26,28 @@ async function getEventsData(token: string): Promise<EventsData> {
 export default function AdminPanel({ params }: AdminPanelProps) {
   const [eventsData, setEventsData] = useState<EventsData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { token } = params; // Получаем token напрямую из params
+  const { token } = params;
 
   useEffect(() => {
-    // Функция для загрузки данных
     const loadData = async () => {
       try {
         const data = await getEventsData(token);
         setEventsData(data);
         setError(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Неизвестная ошибка');
+        setError(err instanceof Error ? err.message : 'Unknown error');
       }
     };
 
     loadData();
-
-    const intervalId = setInterval(loadData, 30000);
+    const intervalId = setInterval(loadData, 60000);
 
     return () => clearInterval(intervalId);
-  }, [token]); // Зависимость от token
+  }, [token]);
 
-  // ... остальной код остается таким же
-  let sortedEvents = eventsData
+  const sortedEvents = eventsData
     ? Object.entries(eventsData.delays).sort((a, b) => a[1] - b[1])
     : [];
-
-  const initialPlayersData = eventsData ? eventsData.players : {};
 
   return (
     <div className="min-h-screen max-h-screen overflow-hidden text-primaryText" style={{ backgroundColor: 'rgb(24, 25, 28)' }}>
@@ -73,23 +64,23 @@ export default function AdminPanel({ params }: AdminPanelProps) {
             data-tab="events"
             style={{ borderColor: 'rgb(255, 139, 59)' }}
           >
-            Список ивентов
+            Event List
           </a>
           <a
             href="#players"
             className="py-2 px-4 font-medium border-b-2 text-shadowText rounded-lg"
             data-tab="players"
           >
-            Все игроки
+            All Players
           </a>
         </nav>
 
         <div id="events-tab" className="tab-content active">
-          <h2 className="text-xl font-semibold mb-4">Список ивентов</h2>
+          <h2 className="text-xl font-semibold mb-4">Event List</h2>
 
           {error && (
             <div className="p-3 rounded-lg mb-4" style={{ backgroundColor: 'rgb(100, 0, 0)', color: 'rgb(255, 255, 255)' }}>
-              Ошибка: {error}
+              Error: {error}
             </div>
           )}
 
@@ -98,38 +89,34 @@ export default function AdminPanel({ params }: AdminPanelProps) {
               <table className="min-w-full p-2" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
                 <thead>
                   <tr style={{ backgroundColor: 'rgb(51, 53, 59)' }}>
-                    <th className="py-2 px-4 text-left rounded-tl-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Ивент</th>
-                    <th className="py-2 px-4 text-left rounded-tr-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Время</th>
+                    <th className="py-2 px-4 text-left rounded-tl-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Event</th>
+                    <th className="py-2 px-4 text-left rounded-tr-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Time</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedEvents.map(([id, time]) => {
-                    if (time > -300) {
-                      return (
-                        <tr key={id} className="hover:opacity-80 transition-opacity duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
-                          <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>Анархия #{id}</td>
-                          <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>
-                            <EventTimer initialTime={time} />
-                          </td>
-                        </tr>
-                      );
-                    }
-                    return null;
-                  })}
+                  {sortedEvents.map(([id, time]) => (
+                    time > -300 && (
+                      <tr key={id} className="hover:opacity-80 transition-opacity duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
+                        <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>Anarchy #{id}</td>
+                        <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>
+                          <EventTimer initialTime={time} />
+                        </td>
+                      </tr>
+                    )
+                  ))}
                 </tbody>
               </table>
             </div>
           ) : error ? null : (
-            <div className="text-center py-8" style={{ color: 'rgb(207, 209, 218)' }}>Нет данных для отображения</div>
+            <div className="text-center py-8" style={{ color: 'rgb(207, 209, 218)' }}>No data to display</div>
           )}
         </div>
 
         <div id="players-tab" className="tab-content hidden">
-          <h2 className="text-xl font-semibold mb-4">Все игроки</h2>
-          <PlayersSection playersData={initialPlayersData} />
+          <h2 className="text-xl font-semibold mb-4">All Players</h2>
+          <PlayersSection playersData={eventsData?.players || {}} />
         </div>
       </div>
-
       <script
         dangerouslySetInnerHTML={{
           __html: `

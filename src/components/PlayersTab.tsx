@@ -29,7 +29,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
   };
 
   return (
-    <div className="border p-4 rounded-xl" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(255, 139, 59)' }}>
+    <div className="border p-4 rounded-lg" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(255, 139, 59)' }}>
       <div className="mb-4">
         <input
           type="text"

@@ -51,7 +51,7 @@ export default async function AdminPanel({ params: resolvedParams }: AdminPanelP
         <nav className="flex p-2 rounded-lg border-b mb-6" style={{ borderColor: 'rgb(255, 139, 59)' }}>
           <a
             href="#events"
-            className="py-2 px-4 font-medium border-b-2 text-primary"
+            className="py-2 px-4 font-medium border-b-2 text-primary rounded-lg"
             data-tab="events"
             style={{ borderColor: 'rgb(255, 139, 59)' }}
           >
@@ -59,7 +59,7 @@ export default async function AdminPanel({ params: resolvedParams }: AdminPanelP
           </a>
           <a
             href="#players"
-            className="py-2 px-4 font-medium border-b-2 text-shadowText"
+            className="py-2 px-4 font-medium border-b-2 text-shadowText rounded-lg"
             data-tab="players"
           >
             Все игроки
@@ -76,8 +76,8 @@ export default async function AdminPanel({ params: resolvedParams }: AdminPanelP
           )}
 
           {sortedEvents.length > 0 ? (
-            <div className="overflow-x-auto max-h-[calc(100vh-130px)] overflow-y-auto rounded-lg">
-              <table className="min-w-full border rounded-lg p-2" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(255, 139, 59)' }}>
+            <div className="overflow-x-auto max-h-[calc(100vh-130px)] overflow-y-auto border rounded-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>
+              <table className="min-w-full p-2" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
                 <thead>
                   <tr style={{ backgroundColor: 'rgb(51, 53, 59)' }}>
                     <th className="py-2 px-4 text-left rounded-tl-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Ивент</th>

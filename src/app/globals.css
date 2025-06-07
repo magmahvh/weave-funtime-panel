@@ -9,6 +9,10 @@
   display: none;
 }
 
+* {
+  cursor: default;
+}
+
 html {
   scrollbar-width: none;
   -ms-overflow-style: none;

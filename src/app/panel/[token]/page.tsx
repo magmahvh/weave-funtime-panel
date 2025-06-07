@@ -1,9 +1,14 @@
-import { redirect } from 'next/navigation';
+"use client"; // Это клиентский компонент
+
+import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { EventsData } from '@/types';
 import { EventTimer } from '@/components/EventTimer';
 import { PlayersSection } from '@/components/PlayersTab';
-import { AdminPanelProps } from '@/types'
+
+interface AdminPanelProps {
+  params: { token: string }; // Убедитесь, что это соответствует вашей структуре
+}
 
 async function getEventsData(token: string): Promise<EventsData> {
   const res = await fetch('https://funtime.weave.su/events', {
@@ -22,18 +27,31 @@ async function getEventsData(token: string): Promise<EventsData> {
   return res.json();
 }
 
-export default async function AdminPanel({ params: resolvedParams }: AdminPanelProps) {
-  const params = await resolvedParams;
+export default function AdminPanel({ params }: AdminPanelProps) {
+  const [eventsData, setEventsData] = useState<EventsData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const { token } = params; // Получаем token напрямую из params
 
-  let eventsData: EventsData | null = null;
-  let error: string | null = null;
+  useEffect(() => {
+    // Функция для загрузки данных
+    const loadData = async () => {
+      try {
+        const data = await getEventsData(token);
+        setEventsData(data);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Неизвестная ошибка');
+      }
+    };
 
-  try {
-    eventsData = await getEventsData(params.token);
-  } catch (err) {
-    error = err instanceof Error ? err.message : 'Неизвестная ошибка';
-  }
+    loadData();
 
+    const intervalId = setInterval(loadData, 30000);
+
+    return () => clearInterval(intervalId);
+  }, [token]); // Зависимость от token
+
+  // ... остальной код остается таким же
   let sortedEvents = eventsData
     ? Object.entries(eventsData.delays).sort((a, b) => a[1] - b[1])
     : [];

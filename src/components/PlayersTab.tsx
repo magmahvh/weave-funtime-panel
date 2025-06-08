@@ -16,7 +16,8 @@ const DONATION_TYPES: Record<string, { class?: string; style?: React.CSSProperti
   'Герцог': { style: { color: '#CB0000' } },
   'Staff': { style: { color: '#FF005A' } },
   'Игрок': { style: { color: '#60FF92' } },
-  'Агент': { style: { color: '#AAAAFF' } }
+  'Агент': { style: { color: '#AAAAFF' } },
+  'Админ': { style: { color: '#FF005A' } }
 };
 
 export function PlayersSection({ playersData }: { playersData: { [key: string]: string[][] } }) {
@@ -24,7 +25,6 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
   const [selectedAnarchy, setSelectedAnarchy] = useState<string>('');
   const [selectedDonation, setSelectedDonation] = useState<string>('');
 
-  // Функция для форматирования игрока с цветом
   const formatPlayer = (playerData: string[]) => {
     const [id, donationName] = playerData.map(s => s.trim());
     const donationType = donationName || '';
@@ -53,16 +53,15 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
     return acc;
   }, {} as { [key: string]: string[][] });
 
-  // Поиск анархии по нику
   const findAnarchyByPlayer = (playerNick: string) => {
     for (const anarchyId in playersData) {
       if (playersData[anarchyId].some(playerData => 
         formatPlayer(playerData).displayName.toLowerCase().includes(playerNick.toLowerCase())
       )) {
-        return `Анархия #${anarchyId}`;
+        return `Anarchy #${anarchyId}`;
       }
     }
-    return 'Не найден';
+    return 'Not found';
   };
 
   const allDonationTypes: string[] = Array.from(
@@ -79,11 +78,11 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
       <div className="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label htmlFor="anarchy-select" className="block text-sm font-medium mb-1" style={{ color: 'rgb(207, 209, 218)' }}>
-            Поиск по нику и донату:
+            Search on username or group:
           </label>
           <input
             type="text"
-            placeholder="Поиск игрока по нику..."
+            placeholder="Search player..."
             className="w-full p-2 rounded-lg border focus:outline-none focus:ring-2"
             style={{ backgroundColor: 'rgb(56, 58, 64)', color: 'rgb(207, 209, 218)', borderColor: 'rgb(255, 139, 59)', outlineColor: 'rgb(255, 139, 59)' }}
             value={searchTerm}
@@ -91,7 +90,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
           />
           {searchTerm && (
             <p className="mt-2 text-sm" style={{ color: 'rgb(207, 209, 218)' }}>
-              Игрок &quot;{searchTerm}&quot; найден в: {findAnarchyByPlayer(searchTerm)}
+              Player &quot;{searchTerm}&quot; found in: {findAnarchyByPlayer(searchTerm)}
             </p>
           )}
         </div>
@@ -99,7 +98,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label htmlFor="anarchy-select" className="block text-sm font-medium mb-1" style={{ color: 'rgb(207, 209, 218)' }}>
-              Фильтр по анархии:
+              Filter by anarchy:
             </label>
             <select
               id="anarchy-select"
@@ -108,10 +107,10 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
               value={selectedAnarchy}
               onChange={(e) => setSelectedAnarchy(e.target.value)}
             >
-              <option value="">Все анархии</option>
+              <option value="">All anarchy</option>
               {Object.keys(playersData).sort((a,b) => parseInt(a) - parseInt(b)).map((anarchyId) => (
                 <option key={anarchyId} value={anarchyId}>
-                  Анархия #{anarchyId}
+                  Anarchy #{anarchyId}
                 </option>
               ))}
             </select>
@@ -119,7 +118,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
 
           <div>
             <label htmlFor="donation-select" className="block text-sm font-medium mb-1" style={{ color: 'rgb(207, 209, 218)' }}>
-              Фильтр по донату:
+              Filter by group:
             </label>
             <select
               id="donation-select"
@@ -128,7 +127,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
               value={selectedDonation}
               onChange={(e) => setSelectedDonation(e.target.value)}
             >
-              <option value="">Все донаты</option>
+              <option value="">All groups</option>
               {allDonationTypes.map((donationType) => {
                 const styleConfig = DONATION_TYPES[donationType] || {};
                 return (
@@ -170,7 +169,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
         </div>
       ) : (
         <p className="text-center py-8" style={{ color: 'rgb(207, 209, 218)' }}>
-          Нет игроков для отображения или не найдено по вашему запросу.
+          Not found players to display
         </p>
       )}
     </div>

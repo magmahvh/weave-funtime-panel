@@ -96,71 +96,130 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
   const initialPlayersData = eventsData ? eventsData.players : {};
 
   return (
-    <div className="min-h-screen max-h-screen overflow-hidden text-primaryText" style={{ backgroundColor: 'rgb(24, 25, 28)' }}>
+    <div className="min-h-screen text-gray-200" style={{ backgroundColor: 'rgb(24, 25, 28)' }}>
       <Head>
         <title>FunTime Panel</title>
         <meta name="description" content="FunTime Panel" />
       </Head>
 
       <div className="">
-        <nav className="flex p-2 rounded-lg border-b mb-6" style={{ borderColor: 'rgb(255, 139, 59)' }}>
-          <button
-            onClick={() => setActiveTab('events')}
-            className="py-2 px-4 font-medium border-b-2"
-            style={{
-              borderColor: activeTab === 'events' ? 'rgb(255, 139, 59)' : 'transparent',
-              color: activeTab === 'events' ? 'rgb(255, 139, 59)' : 'rgb(104, 106, 112)'
+        <nav className="mb-8 px-1">
+          <div 
+            className="flex rounded-xl p-1 backdrop-blur-sm"
+            style={{ 
+              backgroundColor: 'rgba(37, 38, 42, 0.8)',
+              border: '1px solid rgba(255, 139, 59, 0.2)'
             }}
           >
-            Event list
-          </button>
-          <button
-            onClick={() => setActiveTab('mines')}
-            className="py-2 px-4 font-medium border-b-2"
-            style={{
-              borderColor: activeTab === 'mines' ? 'rgb(255, 139, 59)' : 'transparent',
-              color: activeTab === 'mines' ? 'rgb(255, 139, 59)' : 'rgb(104, 106, 112)'
-            }}
-          >
-            Auto-mines
-          </button>
-          <button
-            onClick={() => setActiveTab('players')}
-            className="py-2 px-4 font-medium border-b-2"
-            style={{
-              borderColor: activeTab === 'players' ? 'rgb(255, 139, 59)' : 'transparent',
-              color: activeTab === 'players' ? 'rgb(255, 139, 59)' : 'rgb(104, 106, 112)'
-            }}
-          >
-            Player list
-          </button>
+            <button
+              onClick={() => setActiveTab('events')}
+              className={`relative flex-1 py-3 px-6 font-medium text-sm rounded-lg transition-all duration-300 ease-in-out transform ${
+                activeTab === 'events'
+                  ? 'shadow-lg scale-[0.98]'
+                  : 'hover:scale-[1.02] hover:shadow-md'
+              }`}
+              style={{
+                backgroundColor: activeTab === 'events' ? 'rgb(255, 139, 59)' : 'transparent',
+                color: activeTab === 'events' ? 'rgb(24, 25, 28)' : 'rgb(207, 209, 218)',
+                boxShadow: activeTab === 'events' ? '0 4px 20px rgba(255, 139, 59, 0.3)' : 'none'
+              }}
+            >
+              <span className="relative z-10 font-semibold">Event list</span>
+              {activeTab === 'events' && (
+                <div 
+                  className="absolute inset-0 rounded-lg"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255, 139, 59, 0.1) 0%, rgba(255, 139, 59, 0.05) 100%)',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1)'
+                  }}
+                />
+              )}
+            </button>
+            
+            <button
+              onClick={() => setActiveTab('mines')}
+              className={`relative flex-1 py-3 px-6 font-medium text-sm rounded-lg transition-all duration-300 ease-in-out transform ${
+                activeTab === 'mines'
+                  ? 'shadow-lg scale-[0.98]'
+                  : 'hover:scale-[1.02] hover:shadow-md'
+              }`}
+              style={{
+                backgroundColor: activeTab === 'mines' ? 'rgb(255, 139, 59)' : 'transparent',
+                color: activeTab === 'mines' ? 'rgb(24, 25, 28)' : 'rgb(207, 209, 218)',
+                boxShadow: activeTab === 'mines' ? '0 4px 20px rgba(255, 139, 59, 0.3)' : 'none'
+              }}
+            >
+              <span className="relative z-10 font-semibold">Auto-mines</span>
+              {activeTab === 'mines' && (
+                <div 
+                  className="absolute inset-0 rounded-lg"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255, 139, 59, 0.1) 0%, rgba(255, 139, 59, 0.05) 100%)',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1)'
+                  }}
+                />
+              )}
+            </button>
+            
+            <button
+              onClick={() => setActiveTab('players')}
+              className={`relative flex-1 py-3 px-6 font-medium text-sm rounded-lg transition-all duration-300 ease-in-out transform ${
+                activeTab === 'players'
+                  ? 'shadow-lg scale-[0.98]'
+                  : 'hover:scale-[1.02] hover:shadow-md'
+              }`}
+              style={{
+                backgroundColor: activeTab === 'players' ? 'rgb(255, 139, 59)' : 'transparent',
+                color: activeTab === 'players' ? 'rgb(24, 25, 28)' : 'rgb(207, 209, 218)',
+                boxShadow: activeTab === 'players' ? '0 4px 20px rgba(255, 139, 59, 0.3)' : 'none'
+              }}
+            >
+              <span className="relative z-10 font-semibold">Player list</span>
+              {activeTab === 'players' && (
+                <div 
+                  className="absolute inset-0 rounded-lg"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255, 139, 59, 0.1) 0%, rgba(255, 139, 59, 0.05) 100%)',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1)'
+                  }}
+                />
+              )}
+            </button>
+          </div>
         </nav>
 
-        <div id="events-tab" className="tab-content" style={{ display: activeTab === 'events' ? 'block' : 'none' }}>
-          <h2 className="text-xl font-semibold mb-4">Event list</h2>
+        <div 
+          id="events-tab" 
+          className="tab-content overflow-y-auto"
+          style={{ 
+            display: activeTab === 'events' ? 'block' : 'none',
+            maxHeight: 'calc(100vh - 100px)'
+          }}
+        >
+          <h2 className="text-2xl font-bold mb-6 text-white">Event list</h2>
 
           {error && (
-            <div className="p-3 rounded-lg mb-4" style={{ backgroundColor: 'rgb(100, 0, 0)', color: 'rgb(255, 255, 255)' }}>
+            <div className="p-4 rounded-lg mb-6 text-white shadow-lg" style={{ backgroundColor: 'rgb(100, 0, 0)' }}>
               Error: {error}
             </div>
           )}
 
           {sortedEvents.length > 0 ? (
-            <div className="overflow-x-auto max-h-[calc(100vh-130px)] overflow-y-auto rounded-lg">
-              <table className="min-w-full border rounded-lg p-2" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(255, 139, 59)' }}>
-                <thead>
-                  <tr style={{ backgroundColor: 'rgb(51, 53, 59)' }}>
-                    <th className="py-2 px-4 text-left rounded-tl-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Event</th>
-                    <th className="py-2 px-4 text-left rounded-tr-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Time</th>
+            <div className="overflow-x-auto rounded-xl shadow-lg" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
+              <table className="min-w-full">
+                <thead className="sticky top-0" style={{ backgroundColor: 'rgb(51, 53, 59)' }}>
+                  <tr>
+                    <th className="py-3 px-6 text-left text-sm font-semibold uppercase tracking-wider" style={{ color: 'rgb(255, 139, 59)' }}>Event</th>
+                    <th className="py-3 px-6 text-left text-sm font-semibold uppercase tracking-wider" style={{ color: 'rgb(255, 139, 59)' }}>Time</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y" style={{ borderColor: 'rgb(51, 53, 59)' }}>
                   {sortedEvents.map(([id, time]) => {
                     if (time > -300) {
                       return (
-                        <tr key={id} className="hover:opacity-80 transition-opacity duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
-                          <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>Anarchy #{id}</td>
-                          <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>
+                        <tr key={id} className="hover:bg-opacity-70 transition-colors duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
+                          <td className="py-4 px-6 whitespace-nowrap text-white border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>Anarchy #{id}</td>
+                          <td className="py-4 px-6 whitespace-nowrap text-white border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>
                             <EventTimer initialTime={time} />
                           </td>
                         </tr>
@@ -172,43 +231,50 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
               </table>
             </div>
           ) : error ? null : (
-            <div className="text-center py-8" style={{ color: 'rgb(207, 209, 218)' }}>Not found data to display</div>
+            <div className="text-center py-12 text-lg" style={{ color: 'rgb(104, 106, 112)' }}>No data to display.</div>
           )}
         </div>
 
-        <div id="mines-tab" className="tab-content" style={{ display: activeTab === 'mines' ? 'block' : 'none' }}>
-          <h2 className="text-xl font-semibold mb-4">Auto-mines</h2>
+        <div 
+          id="mines-tab" 
+          className="tab-content overflow-y-auto"
+          style={{ 
+            display: activeTab === 'mines' ? 'block' : 'none',
+            maxHeight: 'calc(100vh - 100px)'
+          }}
+        >
+          <h2 className="text-2xl font-bold mb-6 text-white">Auto-mines</h2>
 
-          <div className="mb-4 flex items-center">
+          <div className="mb-6 flex items-center">
             <input
               type="checkbox"
               id="hideUnknownMines"
               checked={hideUnknownMines}
               onChange={(e) => setHideUnknownMines(e.target.checked)}
-              className="mr-2"
-              style={{ accentColor: 'rgb(255, 139, 59)' }}
+              className="mr-3 h-5 w-5 rounded focus:ring-2 focus:ring-offset-2"
+              style={{ accentColor: 'rgb(255, 139, 59)', borderColor: 'rgb(255, 139, 59)', backgroundColor: 'rgb(51, 53, 59)' }}
             />
-            <label htmlFor="hideUnknownMines" style={{ color: 'rgb(207, 209, 218)' }}>Не отображать неизвестные</label>
+            <label htmlFor="hideUnknownMines" className="text-lg" style={{ color: 'rgb(207, 209, 218)' }}>Hide unknown mines</label>
           </div>
           
           {sortedMines.length > 0 ? (
-            <div className="overflow-x-auto max-h-[calc(100vh-200px)] overflow-y-auto rounded-lg">
-              <table className="min-w-full border rounded-lg p-2" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(255, 139, 59)' }}>
-                <thead>
-                  <tr style={{ backgroundColor: 'rgb(51, 53, 59)' }}>
-                    <th className="py-2 px-4 text-left rounded-tl-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Mine</th>
-                    <th className="py-2 px-4 text-left" style={{ borderColor: 'rgb(255, 139, 59)' }}>Type</th>
-                    <th className="py-2 px-4 text-left rounded-tr-lg" style={{ borderColor: 'rgb(255, 139, 59)' }}>Time</th>
+            <div className="overflow-x-auto rounded-xl shadow-lg" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
+              <table className="min-w-full">
+                <thead className="sticky top-0" style={{ backgroundColor: 'rgb(51, 53, 59)' }}>
+                  <tr>
+                    <th className="py-3 px-6 text-left text-sm font-semibold uppercase tracking-wider" style={{ color: 'rgb(255, 139, 59)' }}>Mine</th>
+                    <th className="py-3 px-6 text-left text-sm font-semibold uppercase tracking-wider" style={{ color: 'rgb(255, 139, 59)' }}>Type</th>
+                    <th className="py-3 px-6 text-left text-sm font-semibold uppercase tracking-wider" style={{ color: 'rgb(255, 139, 59)' }}>Time</th>
                   </tr>
                 </thead>
                 <tbody>
                   {sortedMines.map(([id, [anarchy, data]]) => {
                     if (data[1] > 0) {
                       return (
-                        <tr key={id} className="hover:opacity-80 transition-opacity duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
-                          <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>Anarchy #{anarchy}</td>
-                          <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)', color: getMineTypeColor(data[0]) }}>{data[0]}</td>
-                          <td className="py-2 px-4 border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>
+                        <tr key={id} className="hover:bg-opacity-70 transition-colors duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(24, 25, 28)' }}>
+                          <td className="py-4 px-6 whitespace-nowrap text-white border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>Anarchy #{anarchy}</td>
+                          <td className="py-4 px-6 whitespace-nowrap font-medium border-b" style={{ color: getMineTypeColor(data[0]), borderColor: 'rgb(24, 25, 28)' }}>{data[0]}</td>
+                          <td className="py-4 px-6 whitespace-nowrap text-white border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>
                             <EventTimer initialTime={data[1]} />
                           </td>
                         </tr>
@@ -220,12 +286,19 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
               </table>
             </div>
           ) : error ? null : (
-            <div className="text-center py-8" style={{ color: 'rgb(207, 209, 218)' }}>No mines data available</div>
+            <div className="text-center py-12 text-lg" style={{ color: 'rgb(104, 106, 112)' }}>No mines data available.</div>
           )}
         </div>
 
-        <div id="players-tab" className="tab-content" style={{ display: activeTab === 'players' ? 'block' : 'none' }}>
-          <h2 className="text-xl font-semibold mb-4">Player list</h2>
+        <div 
+          id="players-tab" 
+          className="tab-content overflow-y-auto" // Added overflow-y-auto
+          style={{ 
+            display: activeTab === 'players' ? 'block' : 'none',
+            maxHeight: 'calc(100vh - 100px)' // Adjusted maxHeight for the tab content
+          }}
+        >
+          <h2 className="text-2xl font-bold mb-6 text-white">Player list</h2>
           <PlayersSection playersData={initialPlayersData} />
         </div>
       </div>

@@ -20,6 +20,106 @@ const DONATION_TYPES: Record<string, { class?: string; style?: React.CSSProperti
   'Админ': { style: { color: '#FF005A' } }
 };
 
+// Кастомный дропдаун компонент
+function CustomDropdown({ 
+  label, 
+  value, 
+  onChange, 
+  options, 
+  placeholder 
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string; style?: React.CSSProperties }[];
+  placeholder: string;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const selectedOption = options.find(opt => opt.value === value);
+
+  return (
+    <div className="flex flex-col relative">
+      <label className="block text-sm font-medium mb-2 text-gray-400">
+        {label}
+      </label>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="w-full p-3 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 text-left flex items-center justify-between transition-all duration-200 hover:border-opacity-80"
+          style={{ 
+            backgroundColor: 'rgb(56, 58, 64)', 
+            color: 'rgb(207, 209, 218)', 
+            borderColor: isOpen ? 'rgb(255, 139, 59)' : 'rgb(51, 53, 59)',
+            boxShadow: isOpen ? '0 0 0 2px rgba(255, 139, 59, 0.2)' : 'none'
+          }}
+        >
+          <span style={selectedOption?.style || {}}>
+            {selectedOption ? selectedOption.label : placeholder}
+          </span>
+          <svg
+            className={`w-5 h-5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        {isOpen && (
+          <>
+            {/* Backdrop */}
+            <div 
+              className="fixed inset-0 z-10" 
+              onClick={() => setIsOpen(false)}
+            />
+            
+            {/* Dropdown menu */}
+            <div 
+              className="absolute top-full left-0 right-0 mt-1 rounded-lg border shadow-lg z-20 max-h-60 overflow-y-auto"
+              style={{ 
+                backgroundColor: 'rgb(56, 58, 64)', 
+                borderColor: 'rgb(255, 139, 59)',
+                boxShadow: '0 10px 25px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 139, 59, 0.3)'
+              }}
+            >
+              {options.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => {
+                    onChange(option.value);
+                    setIsOpen(false);
+                  }}
+                  className="w-full px-3 py-2 text-left hover:bg-opacity-80 transition-colors duration-150 first:rounded-t-lg last:rounded-b-lg"
+                  style={{ 
+                    backgroundColor: value === option.value ? 'rgba(255, 139, 59, 0.1)' : 'transparent',
+                    color: option.style?.color || 'rgb(207, 209, 218)'
+                  }}
+                  onMouseEnter={(e) => {
+                    if (value !== option.value) {
+                      e.currentTarget.style.backgroundColor = 'rgba(255, 139, 59, 0.05)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (value !== option.value) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function PlayersSection({ playersData }: { playersData: { [key: string]: string[][] } }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedAnarchy, setSelectedAnarchy] = useState<string>('');
@@ -73,8 +173,28 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
     )
   ).sort();
 
+  // Подготовка опций для дропдаунов
+  const anarchyOptions = [
+    { value: '', label: 'All anarchy' },
+    ...Object.keys(playersData)
+      .sort((a, b) => parseInt(a) - parseInt(b))
+      .map(anarchyId => ({
+        value: anarchyId,
+        label: `Anarchy #${anarchyId}`
+      }))
+  ];
+
+  const donationOptions = [
+    { value: '', label: 'All groups' },
+    ...allDonationTypes.map(donationType => ({
+      value: donationType,
+      label: donationType,
+      style: DONATION_TYPES[donationType]?.style
+    }))
+  ];
+
   return (
-    <div className="rounded-xl p-6 shadow-lg" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
+    <div className="rounded-xl p-6 shadow-lg min-h-100" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
       <div className="mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="flex flex-col">
           <label htmlFor="search-player" className="block text-sm font-medium mb-2 text-gray-400">
@@ -84,8 +204,21 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
             type="text"
             id="search-player"
             placeholder="Search player..."
-            className="w-full p-3 rounded-lg border border-gray-600 focus:outline-none focus:ring-2"
-            style={{ backgroundColor: 'rgb(56, 58, 64)', color: 'rgb(207, 209, 218)', borderColor: 'rgb(51, 53, 59)', outlineColor: 'rgb(255, 139, 59)' }}
+            className="w-full p-3 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 transition-all duration-200"
+            style={{ 
+              backgroundColor: 'rgb(56, 58, 64)', 
+              color: 'rgb(207, 209, 218)', 
+              borderColor: 'rgb(51, 53, 59)',
+              boxShadow: 'none'
+            }}
+            onFocus={(e) => {
+              e.target.style.borderColor = 'rgb(255, 139, 59)';
+              e.target.style.boxShadow = '0 0 0 2px rgba(255, 139, 59, 0.2)';
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = 'rgb(51, 53, 59)';
+              e.target.style.boxShadow = 'none';
+            }}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -96,70 +229,25 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
           )}
         </div>
 
-        <div className="flex flex-col">
-          <label htmlFor="anarchy-select" className="block text-sm font-medium mb-2 text-gray-400">
-            Filter by anarchy:
-          </label>
-          <select
-            id="anarchy-select"
-            className="w-full p-3 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 appearance-none pr-8"
-            style={{ 
-                backgroundColor: 'rgb(56, 58, 64)', 
-                color: 'rgb(207, 209, 218)', 
-                borderColor: 'rgb(51, 53, 59)', 
-                outlineColor: 'rgb(255, 139, 59)',
-                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23a0aec0'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E")`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'right 0.75rem center',
-                backgroundSize: '1.5em 1.5em'
-            }}
-            value={selectedAnarchy}
-            onChange={(e) => setSelectedAnarchy(e.target.value)}
-          >
-            <option value="">All anarchy</option>
-            {Object.keys(playersData).sort((a,b) => parseInt(a) - parseInt(b)).map((anarchyId) => (
-              <option key={anarchyId} value={anarchyId}>
-                Anarchy #{anarchyId}
-              </option>
-            ))}
-          </select>
-        </div>
+        <CustomDropdown
+          label="Filter by anarchy:"
+          value={selectedAnarchy}
+          onChange={setSelectedAnarchy}
+          options={anarchyOptions}
+          placeholder="All anarchy"
+        />
 
-        <div className="flex flex-col">
-          <label htmlFor="donation-select" className="block text-sm font-medium mb-2 text-gray-400">
-            Filter by group:
-          </label>
-          <select
-            id="donation-select"
-            className="w-full p-3 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 appearance-none pr-8"
-            style={{ 
-                backgroundColor: 'rgb(56, 58, 64)', 
-                color: 'rgb(207, 209, 218)', 
-                borderColor: 'rgb(51, 53, 59)', 
-                outlineColor: 'rgb(255, 139, 59)',
-                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23a0aec0'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E")`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'right 0.75rem center',
-                backgroundSize: '1.5em 1.5em'
-            }}
-            value={selectedDonation}
-            onChange={(e) => setSelectedDonation(e.target.value)}
-          >
-            <option value="">All groups</option>
-            {allDonationTypes.map((donationType) => {
-              const styleConfig = DONATION_TYPES[donationType] || {};
-              return (
-                <option key={donationType} value={donationType} style={styleConfig.style}>
-                  {donationType}
-                </option>
-              )
-            })}
-          </select>
-        </div>
+        <CustomDropdown
+          label="Filter by group:"
+          value={selectedDonation}
+          onChange={setSelectedDonation}
+          options={donationOptions}
+          placeholder="All groups"
+        />
       </div>
 
       {Object.keys(filteredPlayers).length > 0 ? (
-        <div className="overflow-y-auto rounded-lg max-h-[calc(100vh-320px)] p-1"> {/* Added p-1 for slight internal padding for scrollbar */}
+        <div className="overflow-y-auto rounded-lg max-h-[calc(100vh-320px)] p-1">
           {Object.entries(filteredPlayers)
             .sort((a, b) => parseInt(a[0]) - parseInt(b[0]))
             .map(([anarchyId, players]) => (
@@ -185,7 +273,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
             ))}
         </div>
       ) : (
-        <p className="text-center py-12 text-lg text-gray-400">
+        <p className="text-center py-32 text-lg text-gray-400">
           No players found matching your criteria.
         </p>
       )}

@@ -28,7 +28,7 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
   const [eventsData, setEventsData] = useState<EventsData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'events' | 'mines' | 'players'>('events');
-  const [hideUnknownMines, setHideUnknownMines] = useState<boolean>(false); // Новое состояние для чекбокса
+  const [hideUnknownMines, setHideUnknownMines] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -102,7 +102,7 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
         <meta name="description" content="FunTime Panel" />
       </Head>
 
-      <div className="p-4">
+      <div className="">
         <nav className="flex p-2 rounded-lg border-b mb-6" style={{ borderColor: 'rgb(255, 139, 59)' }}>
           <button
             onClick={() => setActiveTab('events')}

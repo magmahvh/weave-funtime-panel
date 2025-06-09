@@ -252,7 +252,7 @@ export function PlayersSection({ playersData }: { playersData: { [key: string]: 
             .sort((a, b) => parseInt(a[0]) - parseInt(b[0]))
             .map(([anarchyId, players]) => (
               <div key={anarchyId} className="mb-4 p-4 rounded-xl shadow-md" style={{ backgroundColor: 'rgb(51, 53, 59)', borderColor: 'rgb(255, 139, 59)' }}>
-                <h3 className="text-xl font-bold mb-3" style={{ color: 'rgb(255, 139, 59)' }}>Anarchy #{anarchyId}</h3>
+                <h3 className="text-xl font-bold mb-3" style={{ color: 'rgb(255, 139, 59)' }}>Anarchy #{anarchyId} <a className="text-lg font-normal ml-2" style={{ color: 'rgb(150, 150, 150)' }}>{players.length} players</a></h3>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2">
                   {players.map((playerData, index) => {
                     const { displayName, donationType } = formatPlayer(playerData);

@@ -51,33 +51,8 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
     ? Object.entries(eventsData.delays).sort((a, b) => a[1] - b[1])
     : [];
 
-  const sortedMines = eventsData
-    ? Object.entries(eventsData.mines)
-        .map(([id, mineData]): [string, [string, [string, number]]] => {
-          try {
-            let anarchy = id;
-            let type = "Неизвестно";
-            let time = 180;
-
-            if (Array.isArray(mineData)) {
-              if (mineData.length === 2 && typeof mineData[1] === 'number') {
-                [type, time] = mineData;
-                anarchy = id;
-              } else if (mineData.length === 2 && Array.isArray(mineData[1])) {
-                [anarchy, [type, time]] = mineData;
-              }
-            }
-
-            type = time <= 0 ? "Неизвестно" : type;
-            time = time <= 0 ? 180 - (time * -1 % 180) : time;
-
-            return [id, [anarchy, [type, time]]];
-          } catch (e) {
-            return [id, [id, ["Неизвестно", 180]]];
-          }
-        })
-        .filter(([, [, [type, ]]]) => !hideUnknownMines || type !== "Неизвестно")
-        .sort((a, b) => a[1][1][1] - b[1][1][1])
+   const sortedMines = eventsData
+    ? Object.entries(eventsData.mines).sort((a, b) => a[1][1] - b[1][1])
     : [];
 
   const getMineTypeColor = (type: string) => {
@@ -196,8 +171,6 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
             maxHeight: 'calc(100vh - 100px)'
           }}
         >
-          <h2 className="text-2xl font-bold mb-6 text-white">Event list</h2>
-
           {error && (
             <div className="p-4 rounded-lg mb-6 text-white shadow-lg" style={{ backgroundColor: 'rgb(100, 0, 0)' }}>
               Error: {error}
@@ -242,21 +215,7 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
             display: activeTab === 'mines' ? 'block' : 'none',
             maxHeight: 'calc(100vh - 100px)'
           }}
-        >
-          <h2 className="text-2xl font-bold mb-6 text-white">Auto-mines</h2>
-
-          <div className="mb-6 flex items-center">
-            <input
-              type="checkbox"
-              id="hideUnknownMines"
-              checked={hideUnknownMines}
-              onChange={(e) => setHideUnknownMines(e.target.checked)}
-              className="mr-3 h-5 w-5 rounded focus:ring-2 focus:ring-offset-2"
-              style={{ accentColor: 'rgb(255, 139, 59)', borderColor: 'rgb(255, 139, 59)', backgroundColor: 'rgb(51, 53, 59)' }}
-            />
-            <label htmlFor="hideUnknownMines" className="text-lg" style={{ color: 'rgb(207, 209, 218)' }}>Hide unknown mines</label>
-          </div>
-          
+        >    
           {sortedMines.length > 0 ? (
             <div className="overflow-x-auto rounded-xl shadow-lg" style={{ backgroundColor: 'rgb(37, 38, 42)' }}>
               <table className="min-w-full">
@@ -268,19 +227,18 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedMines.map(([id, [anarchy, data]]) => {
-                    if (data[1] > 0) {
+                  {sortedMines.map(([anarchy, [type, data]]) => {
+                    if (data > 0) {
                       return (
-                        <tr key={id} className="hover:bg-opacity-70 transition-colors duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(24, 25, 28)' }}>
+                        <tr key={anarchy} className="hover:bg-opacity-70 transition-colors duration-200" style={{ backgroundColor: 'rgb(37, 38, 42)', borderColor: 'rgb(24, 25, 28)' }}>
                           <td className="py-4 px-6 whitespace-nowrap text-white border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>Anarchy #{anarchy}</td>
-                          <td className="py-4 px-6 whitespace-nowrap font-medium border-b" style={{ color: getMineTypeColor(data[0]), borderColor: 'rgb(24, 25, 28)' }}>{data[0]}</td>
+                          <td className="py-4 px-6 whitespace-nowrap font-medium border-b" style={{ color: getMineTypeColor(type), borderColor: 'rgb(24, 25, 28)' }}>{type}</td>
                           <td className="py-4 px-6 whitespace-nowrap text-white border-b" style={{ borderColor: 'rgb(24, 25, 28)' }}>
-                            <EventTimer initialTime={data[1]} />
+                            <EventTimer initialTime={data} />
                           </td>
                         </tr>
                       );
                     }
-                    return null;
                   })}
                 </tbody>
               </table>
@@ -298,7 +256,6 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
             maxHeight: 'calc(100vh - 100px)' // Adjusted maxHeight for the tab content
           }}
         >
-          <h2 className="text-2xl font-bold mb-6 text-white">Player list</h2>
           <PlayersSection playersData={initialPlayersData} />
         </div>
       </div>

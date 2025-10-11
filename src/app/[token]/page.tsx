@@ -7,23 +7,6 @@ import { PlayersSection } from '@/components/PlayersTab';
 import { AdminPanelProps } from '@/types';
 import { useEffect, useState } from 'react';
 
-async function getEventsData(token: string): Promise<EventsData> {
-  const res = await fetch('https://funtime.weave.su/events', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ token }),
-    cache: 'no-store',
-  });
-
-  if (!res.ok) {
-    throw new Error('Ошибка при получении данных');
-  }
-
-  return res.json();
-}
-
 export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) {
   const [eventsData, setEventsData] = useState<EventsData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +17,13 @@ export default function AdminPanel({ params: resolvedParams }: AdminPanelProps) 
     const fetchData = async () => {
       try {
         const params = await resolvedParams;
-        const data = await getEventsData(params.token);
+        const token = params.token;
+        const res = await fetch('/api/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        });
+        const data = await res.json();
         setEventsData(data);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Unknown error');
